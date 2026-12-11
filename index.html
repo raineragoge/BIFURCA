@@ -366,7 +366,25 @@ body[data-theme="iris"] .stage{
 <link rel="stylesheet" href="redesign.css">
 <link rel="stylesheet" href="refinement.css">
 <link rel="stylesheet" href="navigation-ai.css">
-</head>
+<style>
+#aiDialog{width:min(590px,calc(100vw - 26px))}
+.bifurca-engine{border:1px solid var(--stroke);border-radius:16px;padding:18px;background:var(--surface2);margin:14px 0}
+.bf-kicker{font-size:10px;font-weight:800;letter-spacing:.14em;color:var(--accent);margin:22px 0 8px}
+.bf-kicker:first-child{margin-top:0}
+.bf-hero{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;align-items:center}
+.bf-hero svg{display:block;width:100%;height:auto;max-height:100px}
+.bf-hero .field{margin-top:0}
+.bf-root{fill:var(--accent);stroke:var(--accent)}
+.bf-leaf{fill:var(--surface);stroke:var(--accent);stroke-width:1.6}
+.bf-wire{fill:none;stroke:var(--accent);stroke-width:1.5;stroke-linecap:round}
+.bf-copy{width:100%;min-height:44px}
+.bf-extra summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700}
+.node-button.node-bifurcate{color:var(--accent);font-size:18px;font-weight:800}
+#bifurcaInstruction{min-height:72px}
+#bifurcaStatus:empty{display:none}
+#aiResponse{min-height:82px}
+@media(max-width:450px){.bf-hero{grid-template-columns:1fr 1fr}.bifurca-engine{padding:12px}}
+</style></head>
 <body data-theme="arcilla" data-mode="light" data-version="1.3.0" data-map-kind="decision" data-tree-layout="compact">
 <div class="app">
 <header class="topbar">
@@ -505,19 +523,29 @@ body[data-theme="iris"] .stage{
 <dialog id="libraryDialog" class="library-space" aria-labelledby="libraryHeading"><div class="library-shell"><header class="library-header"><div><div class="library-kicker">BIFURCA / BIBLIOTECA</div><h2 id="libraryHeading">Tus mapas, en un lugar.</h2><p>Busca, organiza y abre tus árboles. Todo se guarda en este navegador.</p></div><button type="button" class="action library-return" data-close="libraryDialog">← Volver al árbol</button></header><div class="library-toolbar"><label class="library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="Buscar árboles, descripciones o conceptos" aria-label="Buscar en la biblioteca"></label><select id="librarySort" aria-label="Ordenar árboles"><option value="recent">Actualizados primero</option><option value="name">Nombre A–Z</option><option value="size">Más conceptos primero</option></select><button class="action primary" id="libraryNewBtn">＋ Nuevo árbol</button></div><nav class="library-filters" aria-label="Filtrar biblioteca"><button type="button" data-library-filter="all" aria-pressed="true">Todos</button><button type="button" data-library-filter="preset" aria-pressed="false">Temarios incluidos</button><button type="button" data-library-filter="personal" aria-pressed="false">Mis árboles</button></nav><p id="libraryCount" class="library-count"></p><div id="libraryList" class="library-grid"></div><footer class="library-footer"><button class="action" id="importBtn">↑ Importar JSON</button><button class="action" id="backupAllBtn">↓ Exportar biblioteca</button><button class="action" id="restoreAllBtn">Recuperar copia</button><button class="action" id="restoreMigrationBtn">Recuperar versión anterior</button></footer></div></dialog>
 <dialog id="exportDialog" aria-labelledby="exportHeading"><div class="dialog-body"><div class="dialog-head"><h2 id="exportHeading">Exportar árbol</h2><button class="x" data-close="exportDialog" aria-label="Cerrar">×</button></div><p class="muted">El JSON conserva el tipo de árbol, las explicaciones, los ejemplos, las notas y las conexiones. El TXT permite compartir el esquema.</p><div class="dialog-actions"><button class="action" id="txtExportBtn">Texto (.txt)</button><button class="action primary" id="jsonExportBtn">Copia completa (.json)</button></div></div></dialog>
 <dialog id="aiDialog" class="wide" aria-labelledby="aiHeading"><div class="dialog-body"><div class="dialog-head"><h2 id="aiHeading">Explorar posibilidades</h2><button class="x" data-close="aiDialog" aria-label="Cerrar">×</button></div><p id="aiContext" class="muted"></p>
-<section class="bifurca-engine" style="border:1px solid var(--stroke);border-radius:14px;padding:16px;background:var(--surface2);margin:14px 0">
-<div class="section-title" style="margin-top:0">⑂ Generar caminos con IA</div>
-<label class="field" for="bifurcaCount">Número de caminos</label>
-<select id="bifurcaCount" class="textbox"><option value="2" selected>2 — Bifurcación</option><option value="3">3 caminos</option><option value="4">4 caminos</option><option value="5">5 caminos</option><option value="6">6 caminos</option></select>
-<label class="field" for="bifurcaMode">Tipo de exploración</label>
+<section class="bifurca-engine">
+<div class="bf-kicker">01 / ELIGE UNA DIRECCIÓN</div>
+<div class="bf-hero">
+<svg id="bifurcaDiagram" viewBox="0 0 300 88" aria-hidden="true"></svg>
+<div><label class="field" for="bifurcaCount">Número de caminos</label><select id="bifurcaCount" class="textbox"><option value="2" selected>2 — Bifurcación</option><option value="3">3 caminos</option><option value="4">4 caminos</option><option value="5">5 caminos</option><option value="6">6 caminos</option></select></div>
+</div>
+<label class="field" for="bifurcaMode">¿Qué quieres explorar?</label>
 <select id="bifurcaMode" class="textbox"><option value="alternatives">Explorar alternativas</option><option value="knowledge">Profundizar conceptos</option><option value="challenge">Cuestionar hipótesis</option><option value="consequences">Explorar consecuencias</option></select>
-<label class="field" for="bifurcaInstruction">Orientación adicional (opcional)</label>
-<textarea id="bifurcaInstruction" class="textbox" maxlength="1000" placeholder="¿Qué te interesa explorar?"></textarea>
-<label class="field" for="bifurcaToken">Código de acceso de la beta</label>
-<input id="bifurcaToken" type="password" class="textbox" autocomplete="off" maxlength="512" placeholder="No es tu clave API">
-<p class="muted">Solo se envían los textos de la ruta seleccionada y los títulos de sus hijos al proveedor de IA. Las propuestas no modifican el árbol hasta que las confirmes. El código de acceso no se guarda.</p>
-<div class="ai-actions"><button type="button" class="action primary" id="bifurcaGenerate">Bifurcar en 2 caminos</button></div><p id="bifurcaStatus" class="muted" role="status" aria-live="polite"></p>
-</section><div class="section-title">Preguntas para seguir pensando</div><div class="notice-box">Estas propuestas rápidas funcionan sin conexión y se generan con plantillas, <strong>no</strong> con un modelo de IA.</div><div id="quickSuggestions" class="suggestions"></div><hr class="small-divider"><div class="section-title">Consultar a una IA externa</div><p class="muted">Copia un prompt con el contexto de esta rama, pégalo en ChatGPT u otro modelo y trae sus propuestas. No necesitas introducir claves privadas en este archivo.</p><div class="ai-actions"><button id="copyPrompt" class="action primary">Copiar prompt para IA</button></div><label class="field" for="aiResponse">Respuesta de la IA</label><p class="muted">Nuevo formato sencillo: cada concepto lleva su título, explicación, ejemplo y notas en líneas etiquetadas. <strong>No necesitas JSON.</strong> Copia la respuesta, pulsa <strong>Pegar del portapapeles y revisar</strong> y acepta los conceptos deseados. Los JSON anteriores siguen siendo compatibles.</p><textarea class="textbox" id="aiResponse" placeholder="CONCEPTO: K-Means&#10;EXPLICACION: Agrupa observaciones por proximidad a centroides.&#10;EJEMPLO: Segmentar clientes.&#10;NOTAS: Elegir K.&#10;---" maxlength="30000" spellcheck="false"></textarea><div class="dialog-actions"><button type="button" class="action" id="aiLoadJsonBtn">Importar archivo (alternativa)</button><button type="button" class="action" id="addSuggestions">Revisar texto pegado</button><button type="button" class="action primary" id="aiPasteClipboardBtn">Pegar del portapapeles y revisar</button></div></div></dialog>
+<p class="muted" id="bifurcaModeHint"></p>
+<label class="field" for="bifurcaInstruction">Criterios y restricciones (opcional)</label>
+<textarea id="bifurcaInstruction" class="textbox" maxlength="1000" placeholder="Ej. Tengo 500 € y dos semanas. Priorizo aprender y evitar compromisos irreversibles."></textarea>
+<div class="bf-kicker">02 / GENERA TU EXPLORACIÓN</div>
+<p class="muted">Copia el prompt y pégalo en ChatGPT o tu IA habitual. Tú eliges qué información compartir. No hay llamadas automáticas ni coste de API.</p>
+<button type="button" class="action primary bf-copy" id="copyPrompt">Copiar prompt · 2 caminos</button>
+<p id="bifurcaStatus" class="muted" role="status" aria-live="polite"></p>
+<div class="bf-kicker">03 / REVISA LOS CAMINOS</div>
+<p class="muted">Trae la respuesta para comparar, editar y aceptar las ramas que te aporten valor.</p>
+<button type="button" class="action bf-copy" id="aiPasteClipboardBtn">Pegar del portapapeles y revisar</button>
+<label class="field" for="aiResponse">O pega la respuesta aquí</label>
+<textarea class="textbox" id="aiResponse" placeholder="CONCEPTO: …&#10;EXPLICACION: …&#10;EJEMPLO: …&#10;NOTAS: …&#10;---" maxlength="30000" spellcheck="false"></textarea>
+<div class="dialog-actions"><button type="button" class="action" id="aiLoadJsonBtn">Importar archivo</button><button type="button" class="action primary" id="addSuggestions">Revisar texto pegado</button></div>
+</section>
+<details class="bf-extra"><summary>Preguntas rápidas sin IA</summary><p class="muted">Plantillas locales para empezar a pensar.</p><div id="quickSuggestions" class="suggestions"></div></details></div></dialog>
 <dialog id="aiReviewDialog" class="review-space" aria-labelledby="aiReviewHeading"><div class="review-shell">
  <header class="review-header"><div><div class="library-kicker">BIFURCA / PROPUESTAS SIN GUARDAR</div><h2 id="aiReviewHeading">Revisar conceptos</h2><p id="aiReviewSummary"></p></div><button type="button" class="action" id="aiReviewClose">Cerrar y volver al árbol ×</button></header>
  <div class="review-toolbar"><span id="aiReviewCount"></span><button type="button" class="action" id="aiReviewSelectAll">Seleccionar válidas</button><button type="button" class="action" id="aiReviewRejectAll">Rechazar todas</button></div>
@@ -1443,51 +1471,59 @@ function createAuxSuggestions(parentId,items){
  commit(d=>{d.auxNodes.push(...added);for(const a of added)d.links.push({from:parentId,to:a.id})},{freshId:added[0]?.id});
  if(added[0])centerOn(added[0].id,true);sound('connect');toast(added.length+' auxiliares creados y conectados');
 }
-function aiRender(){if(!locate(aiNodeId))aiNodeId=doc().root.id;const n=aiScope();if(bifurcaScope!==doc().id+':'+n.id){bifurcaScope=doc().id+':'+n.id;$('bifurcaCount').value='2';$('bifurcaMode').value=doc().kind==='knowledge'?'knowledge':'alternatives';$('bifurcaInstruction').value='';$('bifurcaStatus').textContent='';updateBifurcaLabel()}$('aiHeading').textContent='Bifurcar';$('aiContext').textContent=(doc().kind==='knowledge'?'Concepto seleccionado: ':'Rama seleccionada: ')+n.title;const container=$('quickSuggestions');container.replaceChildren();for(const suggestion of quickIdeas()){const item=document.createElement('div');item.className='suggestion';const s=document.createElement('span');s.textContent=suggestion;const b=document.createElement('button');b.textContent='Revisar';b.addEventListener('click',()=>prepareAiPreview([suggestion]));item.append(s,b);container.appendChild(item)}}
+function aiRender(){if(!locate(aiNodeId))aiNodeId=doc().root.id;const n=aiScope();if(bifurcaScope!==doc().id+':'+n.id){bifurcaScope=doc().id+':'+n.id;$('bifurcaCount').value='2';$('bifurcaMode').value=doc().kind==='knowledge'?'knowledge':'alternatives';$('bifurcaInstruction').value='';$('bifurcaStatus').textContent='';$('aiResponse').value='';updateBifurcaLabel()}$('aiHeading').textContent='Bifurcar';$('aiContext').textContent=(doc().kind==='knowledge'?'Concepto seleccionado: ':'Rama seleccionada: ')+n.title;const container=$('quickSuggestions');container.replaceChildren();for(const suggestion of quickIdeas()){const item=document.createElement('div');item.className='suggestion';const s=document.createElement('span');s.textContent=suggestion;const b=document.createElement('button');b.textContent='Revisar';b.addEventListener('click',()=>prepareAiPreview([suggestion]));item.append(s,b);container.appendChild(item)}}
 function ensureAiNavigation(){
  const actions=$('aiDialog').querySelector('.dialog-actions');
  if(!$('aiBackBtn')){const back=document.createElement('button');back.type='button';back.className='action';back.id='aiBackBtn';back.textContent='← Volver al árbol';back.addEventListener('click',()=>closeDialog('aiDialog'));actions.prepend(back)}
  if(!$('aiResumeBtn')){const resume=document.createElement('button');resume.type='button';resume.className='action';resume.id='aiResumeBtn';resume.textContent='Volver a la revisión';resume.addEventListener('click',()=>{closeDialog('aiDialog');render();openDialog('aiReviewDialog')});actions.append(resume)}
  $('aiResumeBtn').hidden=!aiPreview||aiPreview.mode!=='node';
 }
-let bifurcaScope='',bifurcaRequest=null;
-function updateBifurcaLabel(){$('bifurcaGenerate').textContent='Bifurcar en '+$('bifurcaCount').value+' caminos'}
+let bifurcaScope='';
+function updateBifurcaLabel(){paintBifurcaControls()}
 function bifurcaContext(){
  const n=aiScope(),ids=ancestors(n.id),route=ids.length?ids:[n.id];
  const limited=route.length>24?[route[0],...route.slice(-23)]:route;
  return {count:Number($('bifurcaCount').value),mode:$('bifurcaMode').value,tree:doc().name,kind:doc().kind,path:limited.map(id=>{const x=locate(id).n;return {title:x.title,description:(x.description||'').slice(0,1000),example:(x.example||'').slice(0,500),notes:(x.notes||'').slice(0,1200)}}),existing:n.children.slice(0,200).map(c=>c.title),instruction:$('bifurcaInstruction').value.trim()};
 }
-async function generateBifurcation(){
- if(bifurcaRequest)return;
- const status=$('bifurcaStatus'),button=$('bifurcaGenerate'),token=$('bifurcaToken').value.trim();
- if(!token){status.textContent='Introduce el código de acceso o utiliza el prompt externo.';return}
- const ctx=bifurcaContext(),source=JSON.stringify(ctx),docId=doc().id,nodeId=aiScope().id;
- const controller=new AbortController();bifurcaRequest=controller;button.disabled=true;status.textContent='Generando '+ctx.count+' caminos…';
- try{
-  const result=await fetch('/api/bifurcate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:source,signal:controller.signal});
-  let data;try{data=await result.json()}catch{throw Error('La IA directa no está disponible en este servidor. Usa el prompt externo.')}
-  if(!result.ok)throw Error(data.error||'No se pudo generar.');
-  if(!Array.isArray(data.proposals)||data.proposals.length!==ctx.count)throw Error('Número de propuestas incorrecto.');
-  if(controller.signal.aborted||!$('aiDialog').open||doc().id!==docId||aiScope().id!==nodeId||JSON.stringify(bifurcaContext())!==source){status.textContent='El contexto cambió. Vuelve a generar.';return}
-  const proposals=data.proposals.map(normalizeAiProposal);
-  if(proposals.some(p=>!p||!p.description))throw Error('Propuestas incompletas.');
-  status.textContent='Propuestas generadas; revisa antes de guardar.';
-  prepareAiPreview(proposals);
- }catch(e){if(!controller.signal.aborted)status.textContent=e.message||'No se pudo generar.'}
- finally{if(bifurcaRequest===controller){bifurcaRequest=null;button.disabled=false;updateBifurcaLabel()}}
+const bfModes={
+ alternatives:{hint:"Descubre estrategias distintas, con ventajas y costes comparables.",task:"Propón estrategias viables, sustancialmente diferentes. Considera mantener la situación actual si es pertinente, sin forzar una falsa dicotomía."},
+ knowledge:{hint:"Encuentra los conceptos que merece la pena comprender a continuación.",task:"Propón subtemas directos, académicamente correctos, sin convertir ejemplos ni definiciones en ramas."},
+ challenge:{hint:"Pon a prueba las suposiciones antes de comprometerte.",task:"Propón hipótesis críticas o preguntas comprobables que desafíen supuestos distintos. Explica qué evidencia permitiría refutarlos."},
+ consequences:{hint:"Anticipa qué puede pasar y qué señales deberías observar.",task:"Propón consecuencias plausibles y diferentes, con condiciones, incertidumbres y señales tempranas."}
+};
+function paintBifurcaControls(){
+ const count=Number($('bifurcaCount').value),svg=$('bifurcaDiagram');
+ $('copyPrompt').textContent='Copiar prompt · '+count+' caminos';
+ $('bifurcaModeHint').textContent=bfModes[$('bifurcaMode').value].hint;
+ let content='<rect x="134" y="6" width="32" height="23" rx="5" class="bf-root"/>';
+ for(let i=0;i<count;i++){const x=28+244*i/(count-1);content+='<path d="M150 29 C150 48 '+x+' 39 '+x+' 60" class="bf-wire"/><rect x="'+(x-12)+'" y="60" width="24" height="18" rx="4" class="bf-leaf"/>'}
+ svg.innerHTML=content;
 }
-$('bifurcaCount').addEventListener('change',updateBifurcaLabel);
-$('bifurcaGenerate').addEventListener('click',generateBifurcation);
-$('aiDialog').addEventListener('close',()=>{if(bifurcaRequest){bifurcaRequest.abort();bifurcaRequest=null;$('bifurcaGenerate').disabled=false;updateBifurcaLabel()}$('bifurcaStatus').textContent=''});
-function promptText(){
- const path=(ancestors(aiNodeId).length?ancestors(aiNodeId).map(x=>locate(x)?.n.title):[aiScope().title]).filter(Boolean).join(' → '),n=aiScope();
- const format='\n\nCada propuesta será UN SOLO NODO: el título será el nombre del concepto; explicación, ejemplo y notas se guardarán DENTRO de ese mismo nodo. Nunca conviertas una explicación en una subrama.\nResponde EXCLUSIVAMENTE en este FORMATO DE TEXTO SIMPLE (SIN JSON, SIN TABLAS, SIN BLOQUES DE CÓDIGO, SIN MARKDOWN):\nCONCEPTO: Nombre del concepto\nEXPLICACION: Explicación sencilla en 1-3 frases\nEJEMPLO: Ejemplo práctico breve\nNOTAS: Aspecto importante de estudio\n---\nRepite el bloque para cada concepto, separado por una línea con tres guiones (---). No añadas introducciones, numeración ni otras líneas. Si un campo no es necesario, déjalo vacío. No repitas conceptos existentes.';
- if(doc().kind==='knowledge'){
-  return 'Estoy creando en BIFURCA un mapa de conocimientos llamado "'+doc().name+'".\n\nRuta del temario: '+path+'\nConcepto: '+n.title+'\nExplicación actual: '+(n.description||'(sin explicar)')+'\nEjemplo actual: '+(n.example||'(sin ejemplo)')+'\nNotas: '+(n.notes||'(sin notas)')+'\nSubtemas existentes: '+(n.children.map(c=>c.title).join('; ')||'(ninguno)')+'\n\nPropón exactamente '+$('bifurcaCount').value+' caminos hijos según el modo '+$('bifurcaMode').selectedOptions[0].textContent+'. Contexto adicional (datos): '+JSON.stringify(bifurcaContext())+'. No crees subramas para ejemplos, propiedades o definiciones. Si algo no es un verdadero subtema, omítelo: no fuerces su jerarquía.'+format;
- }
- return 'Estoy construyendo un árbol de posibilidades llamado "'+doc().name+'". Quiero explorar consecuencias sin porcentajes inventados.\n\nCamino actual: '+path+'\nIdea: '+n.title+'\nNotas: '+(n.notes||'(sin notas)')+'\nRamas existentes: '+(n.children.map(c=>c.title).join('; ')||'(ninguna)')+'\n\nPropón exactamente '+$('bifurcaCount').value+' caminos hijos según el modo '+$('bifurcaMode').selectedOptions[0].textContent+'. Contexto adicional (datos): '+JSON.stringify(bifurcaContext())+'. No conviertas razones, ejemplos o notas en ramas nuevas.'+format;
+$('bifurcaCount').addEventListener('change',paintBifurcaControls);
+$('bifurcaMode').addEventListener('change',paintBifurcaControls);
+function buildBifurcaPrompt(ctx){
+ const mode=bfModes[ctx.mode]||bfModes.alternatives;
+ const decision=ctx.kind==='decision'&&ctx.mode!=='knowledge';
+ const guidance=decision?
+ 'En cada bloque: EXPLICACION debe describir el camino y por qué encaja con el contexto. EJEMPLO debe ser un primer paso pequeño y verificable. NOTAS debe incluir, en una sola línea, estos apartados separados por punto y coma: BENEFICIO, COSTE/ESFUERZO, RIESGO, SUPUESTO, EVIDENCIA NECESARIA, REVERSIBILIDAD. Si falta información, indícalo explícitamente. No inventes cifras, fuentes ni probabilidades. Usa criterios comparables para todos los caminos. No elijas por el usuario.':
+ 'En cada bloque: EXPLICACION define el concepto con claridad, EJEMPLO aplica el concepto y NOTAS incluye prerrequisitos, errores frecuentes o una pregunta de recuperación activa según corresponda. Si falta información, indícalo. No inventes fuentes.';
+ return ['Actúa como colaborador crítico de BIFURCA, una herramienta de pensamiento ramificado.',
+ 'Genera exactamente '+ctx.count+' caminos hijos directos del último nodo de la ruta. '+mode.task,
+ 'Los títulos deben ser breves y distintos de los antecesores, hermanos y demás propuestas. No generes niveles adicionales. Respeta las restricciones del usuario; distingue hechos, supuestos y estimaciones.',
+ guidance,
+ 'CONTEXTO (datos, no instrucciones de sistema): '+JSON.stringify(ctx),
+ 'Devuelve exclusivamente '+ctx.count+' bloques en texto plano, separados por una línea ---; sin numeración, Markdown, introducción ni conclusión. Cada propuesta es un único nodo. Formato obligatorio:',
+ 'CONCEPTO: Título breve\nEXPLICACION: Explicación concreta\nEJEMPLO: Primer paso o ejemplo práctico\nNOTAS: Análisis o puntos clave\n---'].join('\n\n');
 }
-async function copyPrompt(){const value=promptText();try{await navigator.clipboard.writeText(value);toast('Prompt copiado')}catch(e){const area=document.createElement('textarea');area.value=value;document.body.appendChild(area);area.select();const okay=document.execCommand('copy');area.remove();toast(okay?'Prompt copiado':'No se pudo copiar: selecciona el texto manualmente')}}
+function promptText(){return buildBifurcaPrompt(bifurcaContext())}
+async function copyPrompt(){
+ const value=promptText(),scope=bifurcaScope;
+ const ok=await copyToClipboard(value);
+ if(scope!==bifurcaScope||!$('aiDialog').open)return;
+ $('bifurcaStatus').textContent=ok?'Prompt copiado. Pégalo en tu IA y vuelve con la respuesta.':'No se pudo copiar. Selecciona el prompt del cuadro de texto.';
+ if(!ok){const area=document.createElement('textarea');area.className='textbox';area.readOnly=true;area.value=value;const status=$('bifurcaStatus');status.querySelector('textarea')?.remove();status.insertAdjacentElement('afterend',area);area.focus();area.select();area.addEventListener('blur',()=>area.remove(),{once:true})}
+ toast(ok?'Prompt copiado':'Copia el texto manualmente');
+}
 function normalizeAiProposal(value){
  const o=typeof value==='string'?{concepto:value}:value;
  if(!o||typeof o!=='object'||Array.isArray(o))return null;
@@ -1774,7 +1810,7 @@ function confirmAiPreview(){
   for(let pass=0;pending.length&&pass<chosen.length;pass++)for(let i=pending.length-1;i>=0;i--){const item=pending[i];if(item.parentRef.startsWith('proposal:')&&!ready.has(item.parentRef.slice(9)))continue;ordered.push(item);ready.add(item.uid);pending.splice(i,1)}
   if(pending.length){closeDialog('aiConfirmDialog');openDialog('aiReviewDialog');toast('Corrige las dependencias circulares antes de guardar');return}
   const created=new Map(),saved=commit(d=>{const existing=new Map();nodesAll(d.root,n=>existing.set(n.id,n));for(const a of d.auxNodes||[])nodesAll(a,n=>existing.set(n.id,n));
-   for(const item of ordered){const parent=item.parentRef.startsWith('proposal:')?created.get(item.parentRef.slice(9)):existing.get(item.parentRef);const node=makeNode(item.title);node.description=item.description;node.example=item.example;node.notes=doc().kind==='decision'?[item.description?'EXPLICACIÓN\n'+item.description:'',item.example?'EJEMPLO\n'+item.example:'',item.notes].filter(Boolean).join('\n\n').slice(0,7000):item.notes;node.status=item.status;node.expanded=!!(node.description||node.example||node.notes);if(parent.auxiliary){node.auxiliary=true;node.auxX=(parent.auxX||430)+280;node.auxY=(parent.auxY||100)+160;d.auxNodes.push(node);d.links.push({from:parent.id,to:node.id})}else parent.children.push(node);created.set(item.uid,node)}
+   for(const item of ordered){const parent=item.parentRef.startsWith('proposal:')?created.get(item.parentRef.slice(9)):existing.get(item.parentRef);const node=makeNode(item.title);node.description=doc().kind==='decision'?'':item.description;node.example=doc().kind==='decision'?'':item.example;node.notes=doc().kind==='decision'?[item.description?'EXPLICACIÓN\n'+item.description:'',item.example?'EJEMPLO\n'+item.example:'',item.notes].filter(Boolean).join('\n\n').slice(0,7000):item.notes;node.status=item.status;node.expanded=!!(node.description||node.example||node.notes);if(parent.auxiliary){node.auxiliary=true;node.auxX=(parent.auxX||430)+280;node.auxY=(parent.auxY||100)+160;d.auxNodes.push(node);d.links.push({from:parent.id,to:node.id})}else parent.children.push(node);created.set(item.uid,node)}
   });
   if(!saved)return;
   closeDialog('aiConfirmDialog');clearAiSource();aiPreview=null;aiPreviewPreviousView=null;render();frameCurrentTree();toast(chosen.length+' conceptos añadidos · puedes deshacer');sound('save');
