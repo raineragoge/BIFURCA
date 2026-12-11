@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f7f5f1">
-<title>BIFURCA — Un árbol para pensar y aprender</title>
+<title>BIFURCA — Una decisión, nuevos caminos</title>
 <style>
 :root{font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color-scheme:light; --positive:#4c9b7e;--warning:#db9e41;--negative:#d47e74;--neutral:#94a3af}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{--bg:#f7f5f1;--stage:#f8f6f3;--surface:#fffdfa;--surface2:#f3f1ed;--text:#33353a;--muted:#89868a;--stroke:#e9e5e0;--grid:#dbd7d0;--accent:#ca8065;--accentSoft:#f8e6dc;--inkButton:#35353c;--root:#52545b;--rootText:#fffdfa;--shadow:0 16px 40px #29262712,0 3px 8px #29262708;--line:#bfb9b3;--cross:#b283cb;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
@@ -384,12 +384,23 @@ body[data-theme="iris"] .stage{
 #bifurcaStatus:empty{display:none}
 #aiResponse{min-height:82px}
 @media(max-width:450px){.bf-hero{grid-template-columns:1fr 1fr}.bifurca-engine{padding:12px}}
+</style><style>
+.bf-archive{margin-top:24px;border-top:1px solid var(--stroke)}
+.bf-archive summary{cursor:pointer;list-style:none}
+.bf-archive summary::before{content:'›';font-size:15px;line-height:1;color:var(--muted)}
+.bf-archive[open] summary::before{transform:rotate(90deg)}
+.bf-archive .sidebar-section-header>span:first-of-type{flex:1}
+.bf-primary{font-weight:750}
+.concept-panel-actions{flex-wrap:wrap}
+.concept-panel-actions .bf-panel-action{background:var(--accentSoft);color:var(--accent);font-weight:750;flex:1 0 100%}
+#newDocContext{min-height:90px}
+#newDocHeading{max-width:90%}
 </style></head>
 <body data-theme="arcilla" data-mode="light" data-version="1.3.0" data-map-kind="decision" data-tree-layout="compact">
 <div class="app">
 <header class="topbar">
   <div class="identity">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v9m0 0L6 20m8-7 8 7M6 20v5m16-5v5"/><circle cx="14" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="6" cy="25" r="2" fill="currentColor" stroke="none"/><circle cx="22" cy="25" r="2" fill="currentColor" stroke="none"/></svg></span><div><div class="brand-name">bifurca<span>.</span></div><div class="brand-sub">Ideas y conocimientos</div></div></div>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v9m0 0L6 20m8-7 8 7M6 20v5m16-5v5"/><circle cx="14" cy="4" r="2" fill="currentColor" stroke="none"/><circle cx="6" cy="25" r="2" fill="currentColor" stroke="none"/><circle cx="22" cy="25" r="2" fill="currentColor" stroke="none"/></svg></span><div><div class="brand-name">bifurca<span>.</span></div><div class="brand-sub">Una idea, múltiples caminos</div></div></div>
     <div class="separator"></div>
     <div class="current current-title" id="projectBtn" aria-label="Árbol activo"><span class="current-kind" id="currentKind" aria-hidden="true">◇</span><span class="current-name" id="projectName">Mi análisis</span></div>
     <button class="sound-mobile" type="button" id="soundMobile" aria-label="Silenciar efectos de sonido" aria-pressed="true" title="Silenciar efectos de sonido"><span class="sound-symbol" aria-hidden="true">♫</span></button>
@@ -398,17 +409,17 @@ body[data-theme="iris"] .stage{
   <nav class="tools" aria-label="Herramientas">
     <button class="btn outline" type="button" id="libraryOpenBtn" title="Abrir biblioteca completa">▦ <span>Biblioteca</span></button>
     <button class="btn outline" type="button" id="treesToggle" aria-expanded="true" aria-controls="treeSidebar" title="Mostrar u ocultar la lista de árboles">☷ <span>Árboles</span></button>
-    <button class="btn accent" id="newBtn" aria-label="Crear un árbol nuevo" title="Crear un árbol">＋ <span>Nuevo árbol</span></button>
+    <button class="btn outline" id="newBtn" aria-label="Crear una exploración" title="Crear una exploración">＋ <span>Nueva decisión</span></button>
     <button class="btn" type="button" id="quickImportBtn" title="Importar un árbol JSON desde tu dispositivo">↑ <span>Importar</span></button>
     <span class="tool-divider" aria-hidden="true"></span>
     <button class="btn icononly" id="undoBtn" aria-label="Deshacer" title="Deshacer (Ctrl+Z)">↶</button>
     <button class="btn icononly" id="redoBtn" aria-label="Rehacer" title="Rehacer (Ctrl+Mayús+Z)">↷</button>
     <button class="btn" id="focusBtn" aria-label="Enfocar una rama" aria-pressed="false" title="Atenuar ramas ajenas al camino seleccionado">◎ <span>Enfocar</span></button>
-    <button class="btn" id="aiBtn" aria-label="Ideas y propuestas de inteligencia artificial" title="Explorar nuevas posibilidades">✧ <span>Bifurcar</span></button>
+    <button class="btn accent bf-primary" id="aiBtn" aria-label="Bifurcar la rama seleccionada" title="Abrir nuevos caminos">⑂ <span>Bifurcar</span></button>
     <details class="more-tools" id="moreTools"><summary>Más herramientas <span aria-hidden="true">⌄</span></summary><div class="more-tools-panel">
       <button class="btn" id="newAuxBtn" title="Crear una nota independiente que puedas conectar a otras ramas">＋ <span>Nodo auxiliar</span></button>
       <button class="btn" id="legendBtn" title="Editar los significados de los cinco colores">◉ <span>Glosario de colores</span></button>
-      <button class="btn" id="completeTreeBtn" title="Generar un prompt para completar el árbol con ChatGPT">▤ <span>Completar árbol</span></button>
+      <button class="btn" id="completeTreeBtn" hidden title="Completar un mapa de conocimientos antiguo">▤ <span>Completar árbol</span></button>
       <button class="btn" id="exportBtn" title="Exportar el análisis">↓ <span>Exportar árbol</span></button>
       <button class="btn" id="themeBtn" title="Elegir entre Arcilla, Lino, Salvia e Iris">◈ <span>Apariencia</span></button>
       <button class="btn sound-desktop" type="button" id="soundBtn" aria-label="Silenciar efectos de sonido" aria-pressed="true" title="Silenciar efectos de sonido"><span class="sound-symbol" aria-hidden="true">♫</span><span class="sound-label">Sonidos</span></button>
@@ -425,20 +436,21 @@ body[data-theme="iris"] .stage{
   <div class="sidebar-search">
     <label for="conceptSearch" class="search-label">Buscar conceptos <span>⌘ K</span></label>
     <div class="search-field"><span class="search-symbol" aria-hidden="true">⌕</span>
-      <input type="search" id="conceptSearch" placeholder="Bayes, SQL, Random Forest..." autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-label="Buscar conceptos en todos los árboles">
+      <input type="search" id="conceptSearch" placeholder="Una decisión, un riesgo, una idea…" autocomplete="off" spellcheck="false" aria-controls="searchResults" aria-label="Buscar conceptos en todos los árboles">
       <button type="button" id="clearSearchBtn" class="search-clear" aria-label="Limpiar búsqueda" hidden>×</button>
     </div>
-    <div class="search-hint" id="searchHint">Busca en los ocho temarios y tus árboles.</div>
+    <div class="search-hint" id="searchHint">Busca en tus exploraciones y en el archivo.</div>
   </div>
   <div class="search-results" id="searchResults" aria-label="Resultados de búsqueda" hidden></div>
   <div class="sidebar-scroll" id="sidebarBrowse">
-    <div class="sidebar-section-header"><span>Temarios incluidos</span><span class="sidebar-counter" id="courseCount">8</span></div>
-    <div class="tree-list" id="courseTreeList" aria-label="Mapas de clase"></div>
-    <div class="sidebar-section-header"><span>Mis árboles</span><span class="sidebar-counter" id="personalCount">0</span></div>
-    <div class="tree-list" id="personalTreeList" aria-label="Mis árboles personales"></div>
+    <div class="sidebar-section-header"><span>Mis exploraciones</span><span class="sidebar-counter" id="personalCount">0</span></div>
+    <div class="tree-list" id="personalTreeList" aria-label="Mis exploraciones"></div>
+    <details class="bf-archive"><summary class="sidebar-section-header"><span>Archivo anterior</span><span class="sidebar-counter" id="courseCount">0</span></summary>
+    <p class="sidebar-empty">Tus mapas de conocimiento anteriores siguen disponibles.</p>
+    <div class="tree-list" id="courseTreeList" aria-label="Archivo de mapas de conocimiento"></div></details>
   </div>
   <div class="sidebar-actions">
-    <button type="button" class="sidebar-primary" id="sidebarNewBtn">＋ &nbsp; Nuevo árbol</button>
+    <button type="button" class="sidebar-primary" id="sidebarNewBtn">＋ &nbsp; Nueva decisión</button>
     <button type="button" class="sidebar-secondary" id="sidebarImportBtn">↑ &nbsp; Importar JSON</button>
     <button type="button" class="sidebar-restore" id="restorePresetsBtn" hidden>↺ Restaurar temarios ocultos</button>
     <div class="sidebar-utility"><button type="button" class="sidebar-manage" id="sidebarManageBtn">Organizar biblioteca</button><button type="button" class="sidebar-manage" id="sidebarBackupBtn" title="Descargar una copia JSON completa de todos tus árboles">↓ Copia completa</button></div>
@@ -446,7 +458,7 @@ body[data-theme="iris"] .stage{
 </aside>
 <button type="button" id="sidebarScrim" class="sidebar-scrim" aria-label="Cerrar la lista de árboles" hidden></button>
 <main class="stage" id="stage" aria-label="Árbol de análisis vertical">
-  <div class="map-heading" aria-live="polite"><span class="map-heading-kicker">MAPA ACTUAL</span><strong id="mapHeadingName">Mi árbol</strong><span id="mapHeadingCount">Explora tus conceptos</span></div>
+  <div class="map-heading" aria-live="polite"><span class="map-heading-kicker">EXPLORACIÓN ACTUAL</span><strong id="mapHeadingName">Mi árbol</strong><span id="mapHeadingCount">Explora tus conceptos</span></div>
   <div class="stage-tools" aria-label="Distribución del árbol">
     <button class="stage-tool" type="button" id="layoutBtn" title="Alternar entre vista escalonada y horizontal" aria-pressed="true">▤ Escalonado</button>
     <button class="stage-tool subtle" type="button" id="collapseAllBtn" title="Plegar todos los bloques y mostrar las categorías principales">− Plegar niveles</button>
@@ -466,11 +478,11 @@ body[data-theme="iris"] .stage{
     <div id="conceptDescription" class="concept-copy" hidden><span>EXPLICACIÓN</span><p></p></div>
     <div id="conceptExample" class="concept-copy" hidden><span>EJEMPLO</span><p></p></div>
     <div id="conceptNotes" class="concept-copy" hidden><span>NOTAS</span><p></p></div>
-    <div class="concept-panel-actions"><button type="button" id="conceptCenter">Centrar</button><button type="button" id="conceptEdit">Editar</button><button type="button" id="conceptAdd">＋ Subrama</button></div>
+    <div class="concept-panel-actions"><button type="button" id="conceptCenter">Centrar</button><button type="button" id="conceptEdit">Editar</button><button type="button" id="conceptAdd">＋ Manual</button><button type="button" class="bf-panel-action" id="conceptBifurcate">⑂ Bifurcar</button></div>
   </aside>
   <aside class="canvas-guide" id="canvasGuide" aria-label="Cómo explorar el mapa">
-    <div class="guide-head"><div><span class="canvas-guide-kicker">ORIENTACIÓN</span><h2>Explorar el mapa</h2></div><button type="button" id="guideToggle" aria-controls="guideContent" aria-expanded="true" aria-label="Minimizar ayuda"><span id="guideToggleLabel">Minimizar</span><span aria-hidden="true" class="guide-toggle-icon">−</span></button></div>
-    <div id="guideContent"><p><b>01</b> Pulsa un bloque para desplegar sus ramas.</p><p><b>02</b> Selecciona un concepto para leerlo aquí.</p><p><b>03</b> Usa la búsqueda para saltar entre temarios.</p><button type="button" id="guideSearch">Buscar conceptos <span aria-hidden="true">↗</span></button></div>
+    <div class="guide-head"><div><span class="canvas-guide-kicker">ORIENTACIÓN</span><h2>Abre nuevos caminos</h2></div><button type="button" id="guideToggle" aria-controls="guideContent" aria-expanded="true" aria-label="Minimizar ayuda"><span id="guideToggleLabel">Minimizar</span><span aria-hidden="true" class="guide-toggle-icon">−</span></button></div>
+    <div id="guideContent"><p><b>01</b> Empieza con una decisión real.</p><p><b>02</b> Pulsa ⑂ para descubrir dos caminos.</p><p><b>03</b> Contrasta riesgos, evidencia y primeros pasos antes de profundizar.</p><button type="button" id="guideSearch">Buscar en tus exploraciones <span aria-hidden="true">↗</span></button></div>
   </aside>
   <div id="scene" class="scene"><svg class="wires" id="wires" aria-hidden="true"><g id="treeWires"></g><g id="crossWires"></g><g id="aiGhostWires"></g></svg><div id="nodeLayer"></div><div id="aiGhostLayer" class="ai-ghost-layer" aria-hidden="true"></div></div>
   <div id="hintBanner" class="hint-banner" hidden><span>Selecciona otra tarjeta para conectar las dos ideas.</span><button type="button" id="cancelLinkBtn">Cancelar</button></div>
@@ -505,12 +517,12 @@ body[data-theme="iris"] .stage{
 <button type="button" class="action" id="copyCompletePrompt">Copiar prompt completo</button>
 <label class="field" for="completeResponse">2 · Respuesta de la IA</label><textarea id="completeResponse" class="textbox" rows="9" maxlength="100000" spellcheck="false" placeholder="CONCEPTO: Cerebelo&#10;PADRE: Encéfalo&#10;RUTA_PADRE: Anatomía → Cabeza → Encéfalo&#10;ID_PADRE: n...&#10;EXPLICACION: ...&#10;EJEMPLO: ...&#10;NOTAS: ..."></textarea>
 <div class="dialog-actions"><button type="button" class="action" id="completeBackBtn">← Volver al árbol</button><button type="button" class="action" id="completePasteBtn">Pegar del portapapeles</button><button type="button" class="action primary" id="completeReviewBtn">Revisar propuestas</button><button type="button" class="action" id="completeResumeBtn" hidden>Volver a la revisión</button></div></div></dialog>
-<dialog id="newDocDialog" class="wide" aria-labelledby="newDocHeading"><form id="newDocForm" class="dialog-body"><div class="dialog-head"><h2 id="newDocHeading">Crear un árbol</h2><button class="x" type="button" data-close="newDocDialog" aria-label="Cerrar">×</button></div>
-<label class="field" for="newDocName">Nombre del árbol</label><input id="newDocName" class="textbox" maxlength="90" placeholder="Por ejemplo, Machine Learning" required>
-<label class="field" for="newDocKind">¿Qué quieres explorar?</label><select id="newDocKind" class="textbox"><option value="decision">Decisiones e ideas</option><option value="knowledge">Conocimientos y temarios</option></select>
+<dialog id="newDocDialog" class="wide" aria-labelledby="newDocHeading"><form id="newDocForm" class="dialog-body"><div class="dialog-head"><h2 id="newDocHeading">¿Qué decisión quieres explorar?</h2><button class="x" type="button" data-close="newDocDialog" aria-label="Cerrar">×</button></div>
+<label class="field" for="newDocName">Pregunta o decisión inicial</label><input id="newDocName" class="textbox" maxlength="90" placeholder="Ej. ¿Invertir en un proyecto o ahorrar?" required><label class="field" for="newDocContext">Contexto y restricciones (opcional)</label><textarea id="newDocContext" class="textbox" maxlength="1200" placeholder="Presupuesto, objetivos, plazos, qué no quieres sacrificar…"></textarea>
+<label hidden for="newDocKind">Tipo de árbol</label><select hidden id="newDocKind" class="textbox"><option value="decision">Decisiones e ideas</option><option value="knowledge">Conocimientos y temarios</option></select>
 <p id="newDocHint" class="muted">Explora alternativas, consecuencias y posibilidades mediante ramas.</p>
 <div id="outlineBlock" hidden><label class="field" for="outlineInput">Esquema de contenidos <span class="muted">(opcional)</span></label><textarea id="outlineInput" class="textbox outline-input" maxlength="22000" spellcheck="false" placeholder="Machine Learning&#10;  Aprendizaje supervisado&#10;    Regresión&#10;      Regresión lineal&#10;    Clasificación&#10;      Regresión logística"></textarea><p class="muted">Una línea por concepto. Usa sangrías de dos espacios para crear subramas. Opcional: concepto | explicación | ejemplo. Puedes empezar en blanco.</p><button id="insertSample" class="action" type="button">Usar ejemplo de Machine Learning</button></div>
-<div class="dialog-actions"><button class="action" data-close="newDocDialog" type="button">Cancelar</button><button class="action primary" type="submit">Crear árbol</button></div></form></dialog>
+<div class="dialog-actions"><button class="action" data-close="newDocDialog" type="button">Cancelar</button><button class="action primary" type="submit">Empezar a explorar</button></div></form></dialog>
 <dialog id="themeDialog" aria-labelledby="themeHeading"><div class="dialog-body"><div class="dialog-head"><h2 id="themeHeading">Apariencia</h2><button class="x" data-close="themeDialog" aria-label="Cerrar">×</button></div><div class="field">Tema de color</div><div class="theme-grid" id="themeGrid">
 <button class="theme-card" data-theme-value="arcilla"><strong>Arcilla</strong><span class="swatches"><span style="background:#f7f5f1"></span><span style="background:#ca8065"></span><span style="background:#52545b"></span></span></button>
 <button class="theme-card" data-theme-value="lino"><strong>Lino</strong><span class="swatches"><span style="background:#f2f5f9"></span><span style="background:#718bb5"></span><span style="background:#435971"></span></span></button>
@@ -520,7 +532,7 @@ body[data-theme="iris"] .stage{
 <div class="sound-control"><label for="audioVolume">Volumen</label><input type="range" id="audioVolume" min="0" max="100" step="5" value="35" aria-label="Volumen de los efectos de sonido"><output class="volume-value" id="audioVolumeValue" for="audioVolume">35 %</output><button type="button" class="action" id="previewSoundBtn" title="Escuchar una bifurcación">Probar</button></div>
 <p class="muted">Usa el botón ♫ de la barra superior para activar o silenciar los efectos. Se generan en tu navegador y no requieren conexión.</p>
 <p class="muted">El aspecto y el sonido se mantienen al volver a abrir BIFURCA en este navegador.</p></div></dialog>
-<dialog id="libraryDialog" class="library-space" aria-labelledby="libraryHeading"><div class="library-shell"><header class="library-header"><div><div class="library-kicker">BIFURCA / BIBLIOTECA</div><h2 id="libraryHeading">Tus mapas, en un lugar.</h2><p>Busca, organiza y abre tus árboles. Todo se guarda en este navegador.</p></div><button type="button" class="action library-return" data-close="libraryDialog">← Volver al árbol</button></header><div class="library-toolbar"><label class="library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="Buscar árboles, descripciones o conceptos" aria-label="Buscar en la biblioteca"></label><select id="librarySort" aria-label="Ordenar árboles"><option value="recent">Actualizados primero</option><option value="name">Nombre A–Z</option><option value="size">Más conceptos primero</option></select><button class="action primary" id="libraryNewBtn">＋ Nuevo árbol</button></div><nav class="library-filters" aria-label="Filtrar biblioteca"><button type="button" data-library-filter="all" aria-pressed="true">Todos</button><button type="button" data-library-filter="preset" aria-pressed="false">Temarios incluidos</button><button type="button" data-library-filter="personal" aria-pressed="false">Mis árboles</button></nav><p id="libraryCount" class="library-count"></p><div id="libraryList" class="library-grid"></div><footer class="library-footer"><button class="action" id="importBtn">↑ Importar JSON</button><button class="action" id="backupAllBtn">↓ Exportar biblioteca</button><button class="action" id="restoreAllBtn">Recuperar copia</button><button class="action" id="restoreMigrationBtn">Recuperar versión anterior</button></footer></div></dialog>
+<dialog id="libraryDialog" class="library-space" aria-labelledby="libraryHeading"><div class="library-shell"><header class="library-header"><div><div class="library-kicker">BIFURCA / BIBLIOTECA</div><h2 id="libraryHeading">Tus decisiones y caminos.</h2><p>Recupera exploraciones, consulta el archivo y exporta tus datos. Todo se guarda en este navegador.</p></div><button type="button" class="action library-return" data-close="libraryDialog">← Volver al árbol</button></header><div class="library-toolbar"><label class="library-search"><span>⌕</span><input id="librarySearch" type="search" placeholder="Buscar árboles, descripciones o conceptos" aria-label="Buscar en la biblioteca"></label><select id="librarySort" aria-label="Ordenar árboles"><option value="recent">Actualizados primero</option><option value="name">Nombre A–Z</option><option value="size">Más conceptos primero</option></select><button class="action primary" id="libraryNewBtn">＋ Nueva decisión</button></div><nav class="library-filters" aria-label="Filtrar biblioteca"><button type="button" data-library-filter="personal" aria-pressed="true">Exploraciones</button><button type="button" data-library-filter="preset" aria-pressed="false">Archivo anterior</button><button type="button" data-library-filter="all" aria-pressed="false">Todos</button></nav><p id="libraryCount" class="library-count"></p><div id="libraryList" class="library-grid"></div><footer class="library-footer"><button class="action" id="importBtn">↑ Importar JSON</button><button class="action" id="backupAllBtn">↓ Exportar biblioteca</button><button class="action" id="restoreAllBtn">Recuperar copia</button><button class="action" id="restoreMigrationBtn">Recuperar versión anterior</button></footer></div></dialog>
 <dialog id="exportDialog" aria-labelledby="exportHeading"><div class="dialog-body"><div class="dialog-head"><h2 id="exportHeading">Exportar árbol</h2><button class="x" data-close="exportDialog" aria-label="Cerrar">×</button></div><p class="muted">El JSON conserva el tipo de árbol, las explicaciones, los ejemplos, las notas y las conexiones. El TXT permite compartir el esquema.</p><div class="dialog-actions"><button class="action" id="txtExportBtn">Texto (.txt)</button><button class="action primary" id="jsonExportBtn">Copia completa (.json)</button></div></div></dialog>
 <dialog id="aiDialog" class="wide" aria-labelledby="aiHeading"><div class="dialog-body"><div class="dialog-head"><h2 id="aiHeading">Explorar posibilidades</h2><button class="x" data-close="aiDialog" aria-label="Cerrar">×</button></div><p id="aiContext" class="muted"></p>
 <section class="bifurca-engine">
@@ -707,6 +719,19 @@ function readState(){
 }
 function persist(){if(window.__stateLoadError){toast('Lectura local fallida: no se sobrescribirán los árboles');return false}try{localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){console.warn('Error guardando BIFURCA',e);toast('Sin espacio para guardar: exporta copia y reduce imágenes');return false}}
 
+// No importar temarios automáticamente. Conservar todos los documentos existentes.
+function prepareDecisionWorkspace(){
+ if(window.__stateLoadError)return;
+ const key='bifurca_decision_workspace_v1';
+ let first=true;try{first=localStorage.getItem(key)!=='1'}catch(e){}
+ if(!first)return;
+ if(isArchivedDoc(doc())){
+  const choice=state.docs.find(d=>!isArchivedDoc(d));
+  if(choice)state.activeId=choice.id;
+  else if(state.docs.length<149){const d=newDoc('Mi primera decisión');state.docs.unshift(d);state.activeId=d.id}
+ }
+ if(persist())try{localStorage.setItem(key,'1')}catch(e){}
+}
 /* Los mapas del curso se incluyen dentro del HTML: funcionan también sin conexión. */
 function installBundledMaps(){
  const blank=state.docs.length===1&&state.docs[0].name==='Mi primer análisis'&&state.docs[0].root.title==='¿Qué quieres analizar?'&&
@@ -746,11 +771,12 @@ function prepareBundledReadability(){
  if(changed)persist();
 }
 function bundledForDoc(d){return BUNDLED_MAPS.find(x=>x.key===d.presetKey)||null}
+function isArchivedDoc(d){return !!d.presetKey||d.kind==='knowledge'}
 function renderSidebar(){
  const included=$('courseTreeList'),personal=$('personalTreeList');
  included.replaceChildren();personal.replaceChildren();
- const presets=BUNDLED_MAPS.map(b=>state.docs.find(d=>d.presetKey===b.key)).filter(Boolean);
- const custom=state.docs.filter(d=>!d.presetKey);
+ const presets=state.docs.filter(isArchivedDoc);
+ const custom=state.docs.filter(d=>!isArchivedDoc(d));
  $('courseCount').textContent=String(presets.length);
  $('personalCount').textContent=String(custom.length);
  const restore=$('restorePresetsBtn');
@@ -781,7 +807,7 @@ function renderSidebar(){
  }
  for(const d of presets)addChoice(d,included);
  for(const d of custom)addChoice(d,personal);
- if(!custom.length){const empty=document.createElement('div');empty.className='sidebar-empty';empty.textContent='Aquí aparecerán tus árboles nuevos o importados.';personal.appendChild(empty)}
+ if(!custom.length){const empty=document.createElement('div');empty.className='sidebar-empty';empty.textContent='Empieza con una decisión que merezca ser explorada.';personal.appendChild(empty)}
  if($('conceptSearch').value.trim())renderSearchResults();
 }
 function removeDoc(docId){
@@ -869,7 +895,7 @@ function renderSearchResults(){
  $('clearSearchBtn').hidden=!raw;
  if(!raw){
   results.hidden=true;browse.hidden=false;results.replaceChildren();
-  hint.textContent='Busca en los ocho temarios y tus árboles.';
+  hint.textContent='Busca en tus exploraciones y en el archivo.';
   return;
  }
  const matches=findKnowledgeMatches(raw);
@@ -1195,7 +1221,7 @@ function refreshFocus(){
  $('focusBtn').classList.toggle('active',focusMode);
  $('focusBtn').setAttribute('aria-pressed',String(focusMode));
 }
-function updateActions(){const h=getHistory();$('undoBtn').disabled=!h.past.length;$('redoBtn').disabled=!h.future.length}
+function updateActions(){$('completeTreeBtn').hidden=doc().kind!=='knowledge';const h=getHistory();$('undoBtn').disabled=!h.past.length;$('redoBtn').disabled=!h.future.length}
 function viewportBounds(){const a=[...layout.values()];return{l:Math.min(...a.map(p=>p.x-W/2))-40,r:Math.max(...a.map(p=>p.x+W/2))+40,t:Math.min(...a.map(p=>p.y))-54,b:Math.max(...a.map(p=>p.y+p.h))+70}}
 function move(smooth=false){clearTimeout(timeoutCam);scene.classList.toggle('camera-smooth',smooth&&!reduced);scene.style.transform=`translate(${tx}px,${ty}px) scale(${scale})`;if(smooth&&!reduced)timeoutCam=setTimeout(()=>scene.classList.remove('camera-smooth'),550)}
 function fit(smooth=false){if(!stage.clientWidth||!stage.clientHeight)return;const b=viewportBounds(),w=stage.clientWidth,h=stage.clientHeight;scale=Math.max(.14,Math.min(1.08,(w-38)/(b.r-b.l),(h-36)/(b.b-b.t)));tx=(w-(b.r-b.l)*scale)/2-b.l*scale;ty=(h-(b.b-b.t)*scale)/2-b.t*scale;move(smooth)}
@@ -1305,7 +1331,7 @@ function deleteBranch(){
  };
  if(reduced)remove();else setTimeout(remove,300);
 }
-function createNewDoc(){$('newDocName').value='';$('newDocKind').value='decision';$('outlineInput').value='';updateNewDocMode();closeDialog('libraryDialog');openDialog('newDocDialog');$('newDocName').focus()}
+function createNewDoc(){$('newDocName').value='';$('newDocContext').value='';$('newDocKind').value='decision';$('outlineInput').value='';updateNewDocMode();closeDialog('libraryDialog');openDialog('newDocDialog');$('newDocName').focus()}
 function updateNewDocMode(){const learning=$('newDocKind').value==='knowledge';$('outlineBlock').hidden=!learning;$('newDocHint').textContent=learning?'Organiza conceptos, explicaciones y ejemplos en un mapa ampliable.':'Explora alternativas, consecuencias y posibilidades mediante ramas.'}
 function parseOutline(input){
  const lines=input.replace(/\r/g,'').split('\n').filter(x=>x.trim());
@@ -1334,24 +1360,24 @@ function createDocumentFromForm(){
  if(!name)return;
  let parsed=null;try{if(kind==='knowledge')parsed=parseOutline($('outlineInput').value)}catch(err){alert('No se pudo leer el esquema: '+err.message);return}
  if(state.docs.length>=149){alert('La biblioteca tiene demasiados árboles. Exporta y elimina alguno antes de crear otro.');return}
- const d=newDoc(name,kind);if(parsed)d.root=parsed;
+ const d=newDoc(name,kind);if(parsed)d.root=parsed;else if(kind==='decision'){d.root.title=name;d.root.notes=$('newDocContext').value.trim();d.root.expanded=!!d.root.notes;}
  state.docs.unshift(d);state.activeId=d.id;selectedId=null;focusMode=false;focusId=null;colorFilter=null;filterPanelOpen=false;linkSource=null;
  $('hintBanner').hidden=true;resetScene();persist();closeDialog('newDocDialog');render();frameCurrentTree();
- if(!parsed)openEdit(d.root.id);else toast('Mapa de conocimiento creado');
+ if(kind==='decision'){selectedId=d.root.id;aiNodeId=d.root.id;render();aiRender();ensureAiNavigation();openDialog('aiDialog')}else if(!parsed)openEdit(d.root.id);else toast('Mapa de conocimiento creado');
 }
 function resetScene(){window.BIFURCA_MOTION?.reset();cards.forEach(el=>el.remove());cards.clear();treePaths.forEach(el=>el.remove());treePaths.clear();crossPaths.forEach(el=>el.remove());crossPaths.clear();oldLayout=new Map()}
 function switchDoc(docId){if(state.activeId===docId){closeDialog('libraryDialog');return}if(!state.docs.some(d=>d.id===docId))return;if(aiPreview){if(!confirm('Hay propuestas sin guardar. ¿Descartarlas y abrir otro árbol?'))return;clearAiSource();aiPreview=null;aiPreviewPreviousView=null;treePreviewMode=false;closeDialog('aiReviewDialog');closeDialog('aiConfirmDialog')}state.activeId=docId;selectedId=null;focusMode=false;focusId=null;colorFilter=null;filterPanelOpen=false;linkSource=null;$('hintBanner').hidden=true;resetScene();persist();render();frameCurrentTree();closeDialog('libraryDialog')}
-let libraryFilter='all';
+let libraryFilter='personal';
 function libraryRender(){
  const list=$('libraryList'),query=$('librarySearch').value.trim().toLocaleLowerCase('es'),sort=$('librarySort').value;
  list.replaceChildren();
  const countNodes=d=>{let count=0;nodesAll(d.root,()=>count++);for(const n of d.auxNodes||[])nodesAll(n,()=>count++);return count};
  const matches=d=>{if(!query)return true;if((d.name+' '+(d.root.description||'')+' '+(d.root.notes||'')).toLocaleLowerCase('es').includes(query))return true;let found=false;nodesAll(d.root,n=>{if((n.title+' '+(n.description||'')+' '+(n.notes||'')).toLocaleLowerCase('es').includes(query))found=true});return found};
- const docs=state.docs.filter(d=>(libraryFilter==='all'||(libraryFilter==='preset')===!!d.presetKey)&&matches(d)).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'es'):sort==='size'?countNodes(b)-countNodes(a):(b.updatedAt||0)-(a.updatedAt||0));
+ const docs=state.docs.filter(d=>(libraryFilter==='all'||(libraryFilter==='preset')===isArchivedDoc(d))&&matches(d)).sort((a,b)=>sort==='name'?a.name.localeCompare(b.name,'es'):sort==='size'?countNodes(b)-countNodes(a):(b.updatedAt||0)-(a.updatedAt||0));
  $('libraryCount').textContent=docs.length+' de '+state.docs.length+' árboles';
  for(const d of docs){
   const card=document.createElement('article');card.className='library-card'+(d.id===state.activeId?' is-active':'');
-  const kind=document.createElement('div');kind.className='library-card-kind';kind.textContent=(d.presetKey?'TEMARIO INCLUIDO':'ÁRBOL PERSONAL')+' · '+(d.kind==='knowledge'?'CONOCIMIENTOS':'DECISIONES');
+  const kind=document.createElement('div');kind.className='library-card-kind';kind.textContent=(isArchivedDoc(d)?'ARCHIVO ANTERIOR':'EXPLORACIÓN')+' · '+(d.kind==='knowledge'?'CONOCIMIENTOS':'DECISIONES');
   const name=document.createElement('h3');name.textContent=d.name;
   const desc=document.createElement('p');desc.textContent=d.root.description||d.root.notes||d.root.children.slice(0,3).map(n=>n.title).join(' · ')||'Un espacio para explorar ideas y conexiones.';
   const meta=document.createElement('div');meta.className='library-card-meta';meta.textContent=countNodes(d)+' conceptos · '+new Date(d.updatedAt||Date.now()).toLocaleDateString('es-ES')+(d.id===state.activeId?' · Abierto':'');
@@ -2021,6 +2047,7 @@ $('conceptPanelClose').addEventListener('click',()=>{selectedId=null;render()});
 $('conceptCenter').addEventListener('click',()=>{if(selectedId)centerOn(selectedId,true)});
 $('conceptEdit').addEventListener('click',()=>{if(selectedId&&locate(selectedId))openEdit(selectedId)});
 $('conceptAdd').addEventListener('click',()=>{if(selectedId&&locate(selectedId))openEdit(null,selectedId)});
+$('conceptBifurcate').addEventListener('click',()=>{if(selectedId&&locate(selectedId))$('aiBtn').click()});
 $('guideSearch').addEventListener('click',()=>{openSidebar();$('conceptSearch').focus()});
 const GUIDE_KEY='bifurca_guide_collapsed_v1';
 let guideStored=null;try{guideStored=localStorage.getItem(GUIDE_KEY)}catch(e){}
@@ -2039,7 +2066,7 @@ paintGuide();
 document.addEventListener('pointerdown',e=>{if($('moreTools').open&&!e.target.closest('#moreTools'))$('moreTools').open=false});
 $('moreTools').querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>$('moreTools').open=false));
 window.BIFURCA_DEBUG={aiPreview:()=>aiPreview?clone(aiPreview):null,search:(q)=>findKnowledgeMatches(q).map(m=>({tree:m.docName,title:m.title,path:m.trail})),presets:()=>BUNDLED_MAPS.map(x=>({key:x.key,label:x.label,root:x.tree.title})),state:()=>clone(state),tree:()=>clone(doc().root),links:()=>clone(doc().links),coords:()=>[...layout.entries()].map(([id,p])=>({id,...p})),view:()=>({scale,tx,ty}),currentDoc:()=>doc().name,audio:()=>({enabled:audioPrefs.enabled,volume:audioPrefs.volume,context:audioCtx?.state||'uninitialized',scheduled:{...soundCounts}})};
-loadSound();readState();installBundledMaps();prepareBundledReadability();themeRender();syncSidebar();render();requestAnimationFrame(()=>frameCurrentTree());
+loadSound();readState();prepareDecisionWorkspace();themeRender();syncSidebar();render();requestAnimationFrame(()=>frameCurrentTree());
 })();
 </script>
 </body>
