@@ -542,7 +542,7 @@ body[data-theme="iris"] .stage{
 <div><label class="field" for="bifurcaCount">Número de caminos</label><select id="bifurcaCount" class="textbox"><option value="2" selected>2 — Bifurcación</option><option value="3">3 caminos</option><option value="4">4 caminos</option><option value="5">5 caminos</option><option value="6">6 caminos</option></select></div>
 </div>
 <label class="field" for="bifurcaMode">¿Qué quieres explorar?</label>
-<select id="bifurcaMode" class="textbox"><option value="alternatives">Explorar alternativas</option><option value="knowledge">Profundizar conceptos</option><option value="challenge">Cuestionar hipótesis</option><option value="consequences">Explorar consecuencias</option></select>
+<select id="bifurcaMode" class="textbox"><option value="alternatives">Explorar alternativas</option><option value="knowledge">Investigar factores</option><option value="challenge">Cuestionar hipótesis</option><option value="consequences">Explorar consecuencias</option></select>
 <p class="muted" id="bifurcaModeHint"></p>
 <label class="field" for="bifurcaInstruction">Criterios y restricciones (opcional)</label>
 <textarea id="bifurcaInstruction" class="textbox" maxlength="1000" placeholder="Ej. Tengo 500 € y dos semanas. Priorizo aprender y evitar compromisos irreversibles."></textarea>
@@ -1517,10 +1517,15 @@ const bfModes={
  challenge:{hint:"Pon a prueba las suposiciones antes de comprometerte.",task:"Propón hipótesis críticas o preguntas comprobables que desafíen supuestos distintos. Explica qué evidencia permitiría refutarlos."},
  consequences:{hint:"Anticipa qué puede pasar y qué señales deberías observar.",task:"Propón consecuencias plausibles y diferentes, con condiciones, incertidumbres y señales tempranas."}
 };
+function bfModeFor(kind,mode){
+ if(kind==='decision'&&mode==='knowledge')return {hint:'Identifica las incógnitas que podrían cambiar tu decisión.',task:'Propón factores de decisión distintos cuya investigación pueda cambiar la elección. Identifica la evidencia que falta y una forma práctica de conseguirla, sin convertir la decisión en un temario académico.'};
+ return bfModes[mode]||bfModes.alternatives;
+}
 function paintBifurcaControls(){
  const count=Number($('bifurcaCount').value),svg=$('bifurcaDiagram');
  $('copyPrompt').textContent='Copiar prompt · '+count+' caminos';
- $('bifurcaModeHint').textContent=bfModes[$('bifurcaMode').value].hint;
+ $('bifurcaMode').querySelector('[value="knowledge"]').textContent=doc().kind==='knowledge'?'Profundizar conceptos':'Investigar factores';
+ $('bifurcaModeHint').textContent=bfModeFor(doc().kind,$('bifurcaMode').value).hint;
  let content='<rect x="134" y="6" width="32" height="23" rx="5" class="bf-root"/>';
  for(let i=0;i<count;i++){const x=28+244*i/(count-1);content+='<path d="M150 29 C150 48 '+x+' 39 '+x+' 60" class="bf-wire"/><rect x="'+(x-12)+'" y="60" width="24" height="18" rx="4" class="bf-leaf"/>'}
  svg.innerHTML=content;
@@ -1528,8 +1533,8 @@ function paintBifurcaControls(){
 $('bifurcaCount').addEventListener('change',paintBifurcaControls);
 $('bifurcaMode').addEventListener('change',paintBifurcaControls);
 function buildBifurcaPrompt(ctx){
- const mode=bfModes[ctx.mode]||bfModes.alternatives;
- const decision=ctx.mode!=='knowledge';
+ const mode=bfModeFor(ctx.kind,ctx.mode);
+ const decision=ctx.kind==='decision'||ctx.mode!=='knowledge';
  const guidance=decision?
  'En cada bloque: EXPLICACION debe describir el camino y por qué encaja con el contexto. EJEMPLO debe ser un primer paso pequeño y verificable. NOTAS debe incluir, en una sola línea, estos apartados separados por punto y coma: BENEFICIO, COSTE/ESFUERZO, RIESGO, SUPUESTO, EVIDENCIA NECESARIA, REVERSIBILIDAD. Si falta información, indícalo explícitamente. No inventes cifras, fuentes ni probabilidades. Usa criterios comparables para todos los caminos. No elijas por el usuario.':
  'En cada bloque: EXPLICACION define el concepto con claridad, EJEMPLO aplica el concepto y NOTAS incluye prerrequisitos, errores frecuentes o una pregunta de recuperación activa según corresponda. Si falta información, indícalo. No inventes fuentes.';
