@@ -1503,7 +1503,7 @@ $('bifurcaCount').addEventListener('change',paintBifurcaControls);
 $('bifurcaMode').addEventListener('change',paintBifurcaControls);
 function buildBifurcaPrompt(ctx){
  const mode=bfModes[ctx.mode]||bfModes.alternatives;
- const decision=ctx.kind==='decision'&&ctx.mode!=='knowledge';
+ const decision=ctx.mode!=='knowledge';
  const guidance=decision?
  'En cada bloque: EXPLICACION debe describir el camino y por qué encaja con el contexto. EJEMPLO debe ser un primer paso pequeño y verificable. NOTAS debe incluir, en una sola línea, estos apartados separados por punto y coma: BENEFICIO, COSTE/ESFUERZO, RIESGO, SUPUESTO, EVIDENCIA NECESARIA, REVERSIBILIDAD. Si falta información, indícalo explícitamente. No inventes cifras, fuentes ni probabilidades. Usa criterios comparables para todos los caminos. No elijas por el usuario.':
  'En cada bloque: EXPLICACION define el concepto con claridad, EJEMPLO aplica el concepto y NOTAS incluye prerrequisitos, errores frecuentes o una pregunta de recuperación activa según corresponda. Si falta información, indícalo. No inventes fuentes.';
@@ -1518,7 +1518,7 @@ function buildBifurcaPrompt(ctx){
 function promptText(){return buildBifurcaPrompt(bifurcaContext())}
 async function copyPrompt(){
  const value=promptText(),scope=bifurcaScope;
- const ok=await copyToClipboard(value);
+ let ok=false;try{ok=await copyToClipboard(value)}catch(e){}
  if(scope!==bifurcaScope||!$('aiDialog').open)return;
  $('bifurcaStatus').textContent=ok?'Prompt copiado. Pégalo en tu IA y vuelve con la respuesta.':'No se pudo copiar. Selecciona el prompt del cuadro de texto.';
  if(!ok){const area=document.createElement('textarea');area.className='textbox';area.readOnly=true;area.value=value;const status=$('bifurcaStatus');status.querySelector('textarea')?.remove();status.insertAdjacentElement('afterend',area);area.focus();area.select();area.addEventListener('blur',()=>area.remove(),{once:true})}
